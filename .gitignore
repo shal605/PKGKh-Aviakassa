@@ -1,9 +1,0 @@
-.DS_Store
-bin/
-obj/
-.vs/
-.vscode/
-*.user
-*.suo
-Receipt_*.txt
-PKGKh_Aviakassa/Release_Windows/
