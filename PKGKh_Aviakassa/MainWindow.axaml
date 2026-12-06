@@ -1,0 +1,197 @@
+<Window xmlns="https://github.com/avaloniaui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:models="using:PKGKh_Aviakassa.Models"
+        x:Class="PKGKh_Aviakassa.MainWindow"
+        Title="Авиакасса — СПб ГБПОУ «ПКГХ»"
+        Width="1100" Height="720"
+        MinWidth="980" MinHeight="650"
+        WindowStartupLocation="CenterScreen">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <Border Grid.Row="0" Background="#1E3A8A" Padding="16,12">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                    <TextBlock Text="✈ АВИАКАССА" FontSize="18" FontWeight="Bold" Foreground="White"/>
+                    <TextBlock Text="СПб ГБПОУ «ПКГХ»" FontSize="14" Foreground="#BFDBFE" VerticalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                    <TextBlock x:Name="UserInfoText" Text="Не авторизован" Foreground="White" VerticalAlignment="Center"/>
+                    <Button x:Name="LogoutButton" Content="← Назад / Выйти" IsVisible="False" Click="OnLogoutClick" Background="#DC2626" Foreground="White" Padding="12,6"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Border x:Name="LoginPanel" Grid.Row="1" Background="#F8FAFC" IsVisible="True">
+            <Border Width="400" VerticalAlignment="Center" HorizontalAlignment="Center" Background="White" CornerRadius="8" Padding="24" BoxShadow="0 4 12 0 #1A000000">
+                <StackPanel Spacing="14">
+                    <TextBlock Text="Вход в систему" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center" Foreground="#1E293B"/>
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Логин *" FontSize="13" Foreground="#475569"/>
+                        <TextBox x:Name="LoginBox" Watermark="operator1 или admin" TabIndex="0"/>
+                    </StackPanel>
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Пароль *" FontSize="13" Foreground="#475569"/>
+                        <TextBox x:Name="PasswordBox" PasswordChar="•" Watermark="Введите пароль" TabIndex="1"/>
+                    </StackPanel>
+                    <Button Content="Войти" Click="OnLoginClick" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Background="#2563EB" Foreground="White" FontWeight="SemiBold" Padding="0,10" TabIndex="2"/>
+                    <TextBlock Text="Подключение: MySQL (aviakassa_db)&#x0a;Оператор: operator1 / 12345&#x0a;Администратор: admin / admin123" FontSize="12" Foreground="#64748B" TextAlignment="Center"/>
+                </StackPanel>
+            </Border>
+        </Border>
+
+        <TabControl x:Name="WorkspacePanel" Grid.Row="1" Margin="12" IsVisible="False">
+            <TabItem Header="Поиск и бронирование рейсов">
+                <Grid RowDefinitions="Auto,*,Auto" Margin="0,8,0,0">
+                    <Border Grid.Row="0" Background="#F1F5F9" CornerRadius="6" Padding="12" Margin="0,0,0,10">
+                        <WrapPanel Orientation="Horizontal" ItemSpacing="12" LineSpacing="8">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Город вылета" FontSize="12" Foreground="#475569"/>
+                                <ComboBox x:Name="DepCityCombo" Width="170" SelectedIndex="0" TabIndex="0">
+                                    <ComboBoxItem Content="Все города"/>
+                                    <ComboBoxItem Content="Санкт-Петербург"/>
+                                    <ComboBoxItem Content="Москва"/>
+                                    <ComboBoxItem Content="Сочи"/>
+                                    <ComboBoxItem Content="Казань"/>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Город прилета" FontSize="12" Foreground="#475569"/>
+                                <ComboBox x:Name="ArrCityCombo" Width="170" SelectedIndex="0" TabIndex="1">
+                                    <ComboBoxItem Content="Все города"/>
+                                    <ComboBoxItem Content="Москва"/>
+                                    <ComboBoxItem Content="Санкт-Петербург"/>
+                                    <ComboBoxItem Content="Сочи"/>
+                                    <ComboBoxItem Content="Казань"/>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Класс обслуживания" FontSize="12" Foreground="#475569"/>
+                                <ComboBox x:Name="ClassCombo" Width="140" SelectedIndex="0" TabIndex="2">
+                                    <ComboBoxItem Content="Все классы"/>
+                                    <ComboBoxItem Content="Эконом"/>
+                                    <ComboBoxItem Content="Бизнес"/>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Дата вылета (необязательно)" FontSize="12" Foreground="#475569"/>
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <CheckBox x:Name="UseDateCheck" Content="Фильтр по дате" VerticalAlignment="Center" TabIndex="3"/>
+                                    <DatePicker x:Name="FlightDatePicker" TabIndex="4"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <Button Content="Найти рейсы" Click="OnSearchClick" VerticalAlignment="Bottom" Background="#2563EB" Foreground="White" Padding="16,8" TabIndex="5"/>
+                        </WrapPanel>
+                    </Border>
+
+                    <DataGrid x:Name="FlightsGrid" x:DataType="models:FlightInfo" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="All" BorderThickness="1" BorderBrush="#CBD5E1" SelectionChanged="OnFlightSelectionChanged">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="№ Рейса" Binding="{Binding FlightNumber}" Width="95"/>
+                            <DataGridTextColumn Header="Откуда" Binding="{Binding DepartureCity}" Width="165"/>
+                            <DataGridTextColumn Header="Куда" Binding="{Binding ArrivalCity}" Width="165"/>
+                            <DataGridTextColumn Header="Дата" Binding="{Binding FormattedDate}" Width="105"/>
+                            <DataGridTextColumn Header="Время" Binding="{Binding FormattedTime}" Width="80"/>
+                            <DataGridTextColumn Header="Самолет" Binding="{Binding AirplaneModel}" Width="175"/>
+                            <DataGridTextColumn Header="Класс" Binding="{Binding ServiceClass}" Width="95"/>
+                            <DataGridTextColumn Header="Мест" Binding="{Binding RemainingSeats}" Width="75"/>
+                            <DataGridTextColumn Header="Тариф (₽)" Binding="{Binding BasePrice}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <StackPanel Grid.Row="2" Spacing="10" Margin="0,10,0,0">
+                        <Border Background="#EFF6FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="6" Padding="12">
+                            <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto">
+                                <StackPanel Grid.Row="0" Grid.Column="0" VerticalAlignment="Center">
+                                    <TextBlock x:Name="SelectedFlightLabel" Text="Выберите рейс в таблице для оформления бронирования" FontWeight="SemiBold" Foreground="#1E3A8A"/>
+                                    <TextBlock x:Name="CalculatedCostLabel" Text="Итоговая стоимость: 0 ₽" FontSize="13" FontWeight="Medium" Foreground="#1E293B"/>
+                                </StackPanel>
+
+                                <WrapPanel Grid.Row="1" Grid.Column="0" Orientation="Horizontal" ItemSpacing="16" Margin="0,8,0,0">
+                                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                        <TextBlock Text="Билетов:" VerticalAlignment="Center"/>
+                                        <TextBox x:Name="TicketsCountBox" Width="60" Text="1" TextChanged="OnTicketsCountChanged"/>
+                                    </StackPanel>
+                                    <CheckBox x:Name="BaggageCheckBox" Content="Багаж до 23 кг (+2 500 ₽/билет)" IsCheckedChanged="OnOptionChanged" VerticalAlignment="Center"/>
+                                    <CheckBox x:Name="BenefitCheckBox" Content="Льготный тариф (-15%)" IsCheckedChanged="OnOptionChanged" VerticalAlignment="Center"/>
+                                </WrapPanel>
+
+                                <Button Grid.Row="0" Grid.RowSpan="2" Grid.Column="1" Content="Оформить бронь" Click="OnBookClick" VerticalAlignment="Center" Background="#16A34A" Foreground="White" FontWeight="SemiBold" Padding="18,12"/>
+                            </Grid>
+                        </Border>
+
+                        <Border x:Name="AdminPanel" Background="#FEF2F2" BorderBrush="#FECACA" BorderThickness="1" CornerRadius="6" Padding="12" IsVisible="False">
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="Панель администратора: управление рейсами и тарифами" FontWeight="Bold" Foreground="#991B1B"/>
+                                <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8">
+                                                                        <TextBox x:Name="NewFlightNumBox" Width="95" Watermark="№ рейса *"/>
+                                    <ComboBox x:Name="NewPlaneCombo" Width="210" PlaceholderText="Самолет *"/>
+                                    <ComboBox x:Name="NewDepCombo" Width="155" SelectedIndex="0">
+                                        <ComboBoxItem Content="Санкт-Петербург"/>
+                                        <ComboBoxItem Content="Москва"/>
+                                        <ComboBoxItem Content="Сочи"/>
+                                        <ComboBoxItem Content="Казань"/>
+                                    </ComboBox>
+                                    <ComboBox x:Name="NewArrCombo" Width="155" SelectedIndex="1">
+                                        <ComboBoxItem Content="Санкт-Петербург"/>
+                                        <ComboBoxItem Content="Москва"/>
+                                        <ComboBoxItem Content="Сочи"/>
+                                        <ComboBoxItem Content="Казань"/>
+                                    </ComboBox>
+                                    <TextBox x:Name="NewEcoPriceBox" Width="115" Watermark="Цена Эконом *"/>
+                                    <TextBox x:Name="NewBusPriceBox" Width="115" Watermark="Цена Бизнес *"/>
+                                    <Button Content="+ Добавить рейс" Click="OnAddFlightClick" Background="#1D4ED8" Foreground="White" Padding="12,6"/>
+                                </WrapPanel>
+                                <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8">
+                                    <TextBox x:Name="EditPriceBox" Width="160" Watermark="Новый тариф (₽) *"/>
+                                    <Button Content="Изменить тариф выбранного рейса" Click="OnUpdatePriceClick" Background="#D97706" Foreground="White" Padding="12,6"/>
+                                    <Button Content="Удалить выбранный рейс" Click="OnDeleteFlightClick" Background="#DC2626" Foreground="White" Padding="12,6"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Журнал бронирований">
+                <Grid RowDefinitions="Auto,*,Auto" Margin="0,8,0,0">
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10" Margin="0,0,0,10">
+                        <TextBox x:Name="SearchBookingCodeBox" Width="200" Watermark="Поиск по коду (AV-...)"/>
+                        <Button Content="Найти" Click="OnFilterBookingsClick" Background="#2563EB" Foreground="White" Padding="14,6"/>
+                        <Button Content="Сбросить" Click="OnRefreshBookingsClick" Padding="12,6"/>
+                        <Button Content="Сохранить квитанцию (.txt)" Click="OnSaveReceiptClick" Background="#0D9488" Foreground="White" Padding="14,6"/>
+                        <Button Content="Аннулировать бронь" Click="OnCancelBookingClick" Background="#DC2626" Foreground="White" Padding="14,6"/>
+                    </StackPanel>
+
+                    <DataGrid x:Name="BookingsGrid" x:DataType="models:Booking" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="All" BorderThickness="1" BorderBrush="#CBD5E1">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Код брони" Binding="{Binding BookingCode}" Width="120"/>
+                            <DataGridTextColumn Header="№ Рейса" Binding="{Binding FlightNumber}" Width="110"/>
+                            <DataGridTextColumn Header="Класс" Binding="{Binding ServiceClass}" Width="110"/>
+                            <DataGridTextColumn Header="Билетов" Binding="{Binding TicketsCount}" Width="95"/>
+                            <DataGridTextColumn Header="Итоговая сумма (₽)" Binding="{Binding TotalCost}" Width="160"/>
+                            <DataGridTextColumn Header="Дата и время оформления" Binding="{Binding CreatedAt}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <TextBlock Grid.Row="2" Text="При аннулировании бронирования места автоматически возвращаются в доступный остаток на рейсе." FontSize="12" Foreground="#64748B" Margin="0,8,0,0"/>
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+        <Border x:Name="DialogOverlay" Grid.RowSpan="3" Background="#80000000" IsVisible="False">
+            <Border Width="420" Background="White" CornerRadius="8" Padding="20" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <StackPanel Spacing="14">
+                    <TextBlock x:Name="DialogTitle" Text="Сообщение" FontSize="17" FontWeight="Bold" Foreground="#1E293B"/>
+                    <TextBlock x:Name="DialogMessage" Text="" TextWrapping="Wrap" FontSize="14" Foreground="#334155"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+                        <Button x:Name="DialogCancelBtn" Content="Отмена" Click="OnDialogCancelClick" IsVisible="False" Padding="14,6"/>
+                        <Button x:Name="DialogOkBtn" Content="ОК" Click="OnDialogOkClick" Background="#2563EB" Foreground="White" Padding="18,6"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Border>
+
+        <Border Grid.Row="2" Background="#E2E8F0" Padding="12,6">
+            <TextBlock x:Name="StatusBarText" Text="Готово к работе. Выполните вход в систему." FontSize="12" Foreground="#475569"/>
+        </Border>
+    </Grid>
+</Window>
